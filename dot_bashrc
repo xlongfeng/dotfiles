@@ -1,0 +1,104 @@
+# ==================================================
+# User-specific environment
+# ==================================================
+
+export EDITOR=vim
+export VISUAL=vim
+
+# Add a directory to PATH only if it exists and isn't already present.
+path_prepend() {
+    [[ -d "$1" ]] || return 0
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$1:$PATH" ;;
+    esac
+}
+
+path_append() {
+    [[ -d "$1" ]] || return 0
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$PATH:$1" ;;
+    esac
+}
+
+path_prepend "$HOME/.local/bin"
+
+# ==================================================
+# Interactive shell configuration
+# ==================================================
+
+# If not running interactively, don't do anything
+[[ $- == *i* ]] || return
+
+# --------------------------------------------------
+# Aliases
+# --------------------------------------------------
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+
+# --------------------------------------------------
+# Prompt
+# --------------------------------------------------
+
+# Trim the working directory in the prompt to the last 2 path components,
+# displayed as "…/parent/current". Uses bash's built-in PROMPT_DIRTRIM.
+PROMPT_DIRTRIM=2
+# \w shows the full path (trimmed by PROMPT_DIRTRIM); \W would show only the basename.
+PS1='\[\e[32m\]\w\[\e[0m\] \$ '
+
+# --------------------------------------------------
+# History
+# --------------------------------------------------
+
+# Increase history size
+HISTSIZE=10000
+HISTFILESIZE=10000
+
+# Skip duplicates and lines starting with a space
+HISTCONTROL=ignoreboth:erasedups
+
+# Exclude noisy/trivial commands
+HISTIGNORE="&:cd:fg:ls:pwd:export:exit:clear:history:make:nvim:tig:yazi"
+
+# Append to history file on exit instead of overwriting
+shopt -s histappend
+
+# Sync history across bash instances
+__history_sync() {
+    history -a
+    history -n
+}
+
+if [[ -n $PROMPT_COMMAND ]]; then
+    PROMPT_COMMAND="__history_sync; $PROMPT_COMMAND"
+else
+    PROMPT_COMMAND="__history_sync"
+fi
+
+# --------------------------------------------------
+# Readline
+# --------------------------------------------------
+
+# Enable Ctrl+S for forward history search (disable terminal flow control)
+if [[ -t 0 ]]; then
+    stty -ixon 2>/dev/null
+fi
+
+bind '"\C-s": forward-search-history'
+# Bind Ctrl+P / Ctrl+N to history search backward/forward
+bind '"\C-p": history-search-backward'
+bind '"\C-n": history-search-forward'
+
+# Disable bell
+bind 'set bell-style none'
+
+# --------------------------------------------------
+# Tools
+# --------------------------------------------------
+
+# Initialize zoxide
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
+fi
