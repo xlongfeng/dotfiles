@@ -1,0 +1,19 @@
+[default]
+baudrate = 115200
+databits = 8
+parity = none
+stopbits = 1
+
+[native-devices]
+pattern = ^s([0-9]*)
+device = /dev/ttyS%m1
+
+[usb-devices]
+pattern = ^usb([0-9]*)
+device = /dev/ttyUSB%m1
+
+[acm-devices]
+pattern = ^acm([0-9]*)
+device = /dev/ttyACM%m1
+
+# vim: ft=dosini
