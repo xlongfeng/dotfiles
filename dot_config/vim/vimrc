@@ -1,0 +1,143 @@
+vim9script
+
+# ============================================================
+# General settings
+# ============================================================
+
+set encoding=utf-8
+set number
+set nowrap
+set expandtab
+set tabstop=4
+set shiftwidth=4
+set autoindent
+set smartindent
+set ignorecase
+set smartcase
+set visualbell
+set exrc
+
+g:mapleader = ' '
+
+# ============================================================
+# Plugin manager
+# ============================================================
+
+plug#begin()
+
+Plug 'tpope/vim-sensible'
+Plug 'itchyny/lightline.vim'
+Plug 'junegunn/fzf.vim'
+Plug 'tpope/vim-commentary'
+Plug 'yegappan/lsp'
+Plug 'iamcco/markdown-preview.nvim', { 'do': 'cd app && npm install' }
+
+plug#end()
+
+# ============================================================
+# Plugin options
+# ============================================================
+
+# FZF: use ripgrep for file listing
+$FZF_DEFAULT_COMMAND = 'rg --files --hidden -g "!.git"'
+
+# ============================================================
+# Key mappings
+# ============================================================
+
+# Buffer navigation
+nnoremap <S-h> :bprevious<CR>
+nnoremap <S-l> :bnext<CR>
+nnoremap <leader>bd :bdelete<CR>
+
+# Window navigation
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+# FZF
+nnoremap <leader><leader> :Files<CR>
+nnoremap <leader>ff :Files<CR>
+nnoremap <leader>fw :Rg<CR>
+nnoremap <leader>fb :Buffers<CR>
+
+# LSP
+nnoremap <leader>cf :LspFormat<CR>
+nnoremap <leader>cs :LspDocumentSymbol<CR>
+nnoremap <leader>ch :LspSwitchSourceHeader<CR>
+nnoremap <leader>ca :LspCodeAction<CR>
+nnoremap <leader>cd :LspDiag show<CR>
+nnoremap <silent> ]c :LspDiag current<CR>
+nnoremap <silent> ]d :LspDiag nextWrap<CR>
+nnoremap <silent> [d :LspDiag prevWrap<CR>
+nnoremap <silent> gd :LspGotoDefinition<CR>
+nnoremap <silent> gD :LspGotoDeclaration<CR>
+nnoremap <silent> gi :LspGotoImpl<CR>
+nnoremap <silent> gr :LspShowReferences<CR>
+nnoremap <silent> K  :LspHover<CR>
+
+# ============================================================
+# Autocommands
+# ============================================================
+
+# Remove trailing whitespace before saving
+def TrimTrailingWhitespace()
+    if &buftype !=# ''
+        return
+    endif
+
+    var view = winsaveview()
+    var lines = getline(1, '$')
+
+    for i in range(len(lines))
+        lines[i] = substitute(lines[i], '\s\+$', '', '')
+    endfor
+
+    setline(1, lines)
+    winrestview(view)
+enddef
+
+autocmd BufWritePre * TrimTrailingWhitespace()
+
+# Restore last cursor position
+def RestoreCursorPosition()
+    if &buftype ==# '' && line("'\"") >= 1 && line("'\"") <= line("$")
+        normal! g`"
+    endif
+enddef
+
+autocmd BufReadPost * RestoreCursorPosition()
+
+var lspServers = [
+    {
+        name: 'clangd',
+        filetype: ['c', 'cpp'],
+        path: 'clangd',
+        args: ['--background-index'],
+    },
+    {
+        name: 'typescript',
+        filetype: ['javascript', 'typescript'],
+        path: 'typescript-language-server',
+        args: ['--stdio'],
+    },
+    {
+        name: 'golang',
+        filetype: ['go', 'gomod'],
+        path: 'gopls',
+        args: ['serve'],
+        syncInit: true,
+    },
+    {
+        name: 'rustlang',
+        filetype: ['rust'],
+        path: 'rust-analyzer',
+        args: [],
+        syncInit: true,
+    },
+]
+
+if !exists('$VIM_NO_DEFAULT_LSP')
+    autocmd User LspSetup g:LspAddServer(lspServers)
+endif
