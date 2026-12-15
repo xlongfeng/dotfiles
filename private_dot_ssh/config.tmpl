@@ -1,0 +1,14 @@
+Host github.com
+    HostName ssh.github.com
+    User git
+    Port 443
+{{- if ne .chezmoi.hostname "nemo" }}
+    ProxyCommand nc -X connect -x 165.225.112.14:10015 %h %p
+
+Host tfs.bbl.ms.philips.com
+    User git
+    PubkeyAcceptedAlgorithms +ssh-rsa
+    HostkeyAlgorithms +ssh-rsa
+{{- end }}
+
+# vim: ft=sshconfig
