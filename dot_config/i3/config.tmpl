@@ -1,11 +1,10 @@
 # i3 config file (v4)
 
 exec --no-startup-id dex --autostart --environment i3
-exec --no-startup-id unclutter --timeout 3
 exec_always --no-startup-id xrandr --output Virtual-1 --preferred
 exec_always --no-startup-id feh --bg-fill /usr/share/backgrounds/archlinux/archwave.png
 
-font pango:Noto Sans Mono 10
+font pango:Noto Sans Mono {{ if eq .chezmoi.hostname "nemo" }}11{{ else }}10{{ end }}
 
 set $mod Mod1
 set $left h
@@ -40,6 +39,7 @@ bindsym $mod+Shift+Down move down
 bindsym $mod+Shift+Up move up
 bindsym $mod+Shift+Right move right
 
+for_window [all] [workspace="__focused__"] fullscreen disable
 bindsym $mod+f fullscreen toggle
 bindsym $mod+w layout tabbed
 bindsym $mod+e layout toggle split
@@ -85,4 +85,4 @@ bar {
         status_command i3status
 }
 
-# vim: et ts=8 sw=8 sts=8
+# vim: et ts=8 sw=8 sts=8 ft=i3config
